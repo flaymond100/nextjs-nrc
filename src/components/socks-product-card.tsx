@@ -4,7 +4,8 @@ import { addToCart } from "@/utils/cart-storage";
 import toast from "react-hot-toast";
 import { LinkIcon } from "@heroicons/react/24/outline";
 
-const BIBS_LENGTH_PRODUCT_ID = 53;
+// Bibs (53), Aerosuite (54), Tri Suit Caymen (513), Tri Suit Alligator (514)
+const BIBS_LENGTH_PRODUCT_IDS = new Set([53, 54, 513, 514]);
 const BIBS_LENGTH_OPTIONS = ["-2cm", "0cm (standart)", "+2cm", "+4cm", "+6cm"];
 const BIBS_LENGTH_DEFAULT = "0cm (standart)";
 
@@ -89,7 +90,7 @@ export function SocksProductCard({
       quantity,
       size: selectedSize,
       gender: selectedGender,
-      ...(variantToAdd.product_id === BIBS_LENGTH_PRODUCT_ID
+      ...(BIBS_LENGTH_PRODUCT_IDS.has(Number(variantToAdd.product_id))
         ? { bibs_length: selectedBibsLength }
         : {}),
     };
@@ -118,8 +119,9 @@ export function SocksProductCard({
   const hasMultipleVariants = variants.length > 1;
   const availableSizes = currentProduct.sizes || [];
   const availableGenders = currentProduct.gender || [];
-  const isBibsLengthProduct =
-    currentProduct.product_id === BIBS_LENGTH_PRODUCT_ID;
+  const isBibsLengthProduct = BIBS_LENGTH_PRODUCT_IDS.has(
+    Number(currentProduct.product_id)
+  );
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col h-full">

@@ -106,7 +106,9 @@ Deno.serve(async (req: Request) => {
 
   const { data: items, error: itemsError } = await supabase
     .from("order_items")
-    .select("product_name, quantity, price_at_time, currency, size, gender")
+    .select(
+      "product_name, quantity, price_at_time, currency, size, gender, bibs_length"
+    )
     .eq("order_id", order.id);
 
   if (itemsError) {
@@ -123,14 +125,23 @@ Deno.serve(async (req: Request) => {
     .filter(Boolean);
   const toList = recipients.length > 0 ? recipients : DEFAULT_RECIPIENTS;
 
+  const itemDetails = (item: any) => {
+    const details = [
+      item.size ? `size: ${item.size}` : null,
+      item.gender || null,
+      item.bibs_length ? `length: ${item.bibs_length}` : null,
+    ].filter(Boolean);
+    return details.length > 0 ? ` (${details.join(", ")})` : "";
+  };
+
   const itemsHtml =
     items && items.length > 0
       ? `<ul>${items
           .map(
             (item: any) =>
-              `<li>${item.quantity} x ${item.product_name}${
-                item.size ? ` (size: ${item.size})` : ""
-              } — ${item.price_at_time} ${item.currency}</li>`
+              `<li>${item.quantity} x ${item.product_name}${itemDetails(
+                item
+              )} — ${item.price_at_time} ${item.currency}</li>`
           )
           .join("")}</ul>`
       : "<p><em>Items not attached yet — check the admin dashboard.</em></p>";
