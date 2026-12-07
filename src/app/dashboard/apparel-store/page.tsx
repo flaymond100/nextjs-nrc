@@ -326,6 +326,8 @@ export default function SocksStorePage() {
         .select(
           "name, price, currency, product_item_info, available, img_reference, product_url, product_id, variant_id, sku, available_bool, gender, sizes"
         )
+        // Archived products stay in the table so old orders still match them
+        .eq("archived", false)
         .order("available_bool", { ascending: false, nullsFirst: false })
         .order("name", { ascending: true });
 

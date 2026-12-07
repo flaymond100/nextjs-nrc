@@ -65,6 +65,7 @@ export default function SocksStoreAdminPage() {
       const { data, error: queryError } = await supabase
         .from("socks_store")
         .select("*")
+        .eq("archived", false)
         .order("available_bool", { ascending: false, nullsFirst: false })
         .order("name", { ascending: true });
 
