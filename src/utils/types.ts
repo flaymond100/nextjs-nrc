@@ -38,7 +38,14 @@ export interface User {
   deleted_at?: string;
 }
 
-export type RaceType = "road" | "crit" | "tt" | "triathlon" | "social";
+export type RaceType =
+  | "road"
+  | "crit"
+  | "tt"
+  | "triathlon"
+  | "running"
+  | "swimming"
+  | "social";
 
 export interface Rider {
   uuid: string;

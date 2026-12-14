@@ -8,6 +8,7 @@ import { supabase } from "@/utils/supabase";
 import { useNavigate } from "react-router-dom";
 import { RaceType, Rider } from "@/utils/types";
 import { useAuth } from "@/contexts/auth-context";
+import { RACE_TYPES, raceTypeConfigs } from "@/utils/race-types";
 import { uploadSeriesImage } from "@/utils/storage";
 
 interface RaceFormData {
@@ -36,7 +37,7 @@ const raceValidationSchema = Yup.object().shape({
   distance_km: Yup.number().positive("Distance must be positive").nullable(),
   elevation_m: Yup.number().integer("Elevation must be an integer").nullable(),
   race_type: Yup.string()
-    .oneOf(["road", "crit", "tt", "triathlon", "social"], "Invalid race type")
+    .oneOf(RACE_TYPES, "Invalid race type")
     .required("Race type is required"),
   location: Yup.string().required("Location is required"),
 });
@@ -46,7 +47,9 @@ export const CreateRaceForm = () => {
   const [riders, setRiders] = useState<Rider[]>([]);
   const [loadingRiders, setLoadingRiders] = useState(true);
   const [uploadingSeriesImage, setUploadingSeriesImage] = useState(false);
-  const [seriesImagePreview, setSeriesImagePreview] = useState<string | null>(null);
+  const [seriesImagePreview, setSeriesImagePreview] = useState<string | null>(
+    null
+  );
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -208,11 +211,11 @@ export const CreateRaceForm = () => {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               >
-                <option value="road">Road</option>
-                <option value="crit">Criterium</option>
-                <option value="tt">Time Trial</option>
-                <option value="triathlon">Triathlon</option>
-                <option value="social">Social</option>
+                {RACE_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {raceTypeConfigs[type].label}
+                  </option>
+                ))}
               </select>
               {formik.errors.race_type && (
                 <p className="text-red-500 text-xs italic mt-1">
@@ -387,7 +390,7 @@ export const CreateRaceForm = () => {
               >
                 Series Image
               </label>
-              
+
               {/* File Upload */}
               <div className="mb-2">
                 <label

@@ -10,6 +10,7 @@ import { RaceType, Rider, RaceCalendar } from "@/utils/types";
 import { NavigationLink } from "./navigation-link";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useAuth } from "@/contexts/auth-context";
+import { RACE_TYPES, raceTypeConfigs } from "@/utils/race-types";
 import { uploadSeriesImage } from "@/utils/storage";
 
 interface RaceFormData {
@@ -38,7 +39,7 @@ const raceValidationSchema = Yup.object().shape({
   distance_km: Yup.number().positive("Distance must be positive").nullable(),
   elevation_m: Yup.number().integer("Elevation must be an integer").nullable(),
   race_type: Yup.string()
-    .oneOf(["road", "crit", "tt", "triathlon", "social"], "Invalid race type")
+    .oneOf(RACE_TYPES, "Invalid race type")
     .required("Race type is required"),
   location: Yup.string().required("Location is required"),
 });
@@ -54,7 +55,9 @@ export const EditRaceForm = ({ raceId }: EditRaceFormProps) => {
   const [loadingRace, setLoadingRace] = useState(true);
   const [race, setRace] = useState<RaceCalendar | null>(null);
   const [uploadingSeriesImage, setUploadingSeriesImage] = useState(false);
-  const [seriesImagePreview, setSeriesImagePreview] = useState<string | null>(null);
+  const [seriesImagePreview, setSeriesImagePreview] = useState<string | null>(
+    null
+  );
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -301,11 +304,11 @@ export const EditRaceForm = ({ raceId }: EditRaceFormProps) => {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               >
-                <option value="road">Road</option>
-                <option value="crit">Criterium</option>
-                <option value="tt">Time Trial</option>
-                <option value="triathlon">Triathlon</option>
-                <option value="social">Social</option>
+                {RACE_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {raceTypeConfigs[type].label}
+                  </option>
+                ))}
               </select>
               {formik.errors.race_type && (
                 <p className="text-red-500 text-xs italic mt-1">
@@ -480,7 +483,7 @@ export const EditRaceForm = ({ raceId }: EditRaceFormProps) => {
               >
                 Series Image
               </label>
-              
+
               {/* File Upload */}
               <div className="mb-2">
                 <label
@@ -519,7 +522,10 @@ export const EditRaceForm = ({ raceId }: EditRaceFormProps) => {
                     setUploadingSeriesImage(true);
                     try {
                       // Cleanup old preview URL if exists
-                      if (seriesImagePreview && seriesImagePreview.startsWith("blob:")) {
+                      if (
+                        seriesImagePreview &&
+                        seriesImagePreview.startsWith("blob:")
+                      ) {
                         URL.revokeObjectURL(seriesImagePreview);
                       }
 

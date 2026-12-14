@@ -12,9 +12,24 @@ interface RegisterData {
   confirmPassword: string;
   firstName: string;
   lastName: string;
+  referralSource: string;
+  referralSourceOther: string;
   captcha: string;
   acceptsTerms: boolean;
 }
+
+const REFERRAL_OTHER = "Other";
+const REFERRAL_SOURCES = [
+  "Instagram",
+  "Strava",
+  "Facebook",
+  "Friend or club member",
+  "Saw NRC at a race or event",
+  "Joined a group ride or training session",
+  "Google or other search engine",
+  "Through a sponsor or partner",
+  REFERRAL_OTHER,
+];
 
 const generateCaptcha = () => {
   const num1 = Math.floor(Math.random() * 10) + 1;
@@ -38,6 +53,14 @@ const registerValidationSchema = (captchaAnswer: number) =>
     lastName: Yup.string()
       .required("Last name is required")
       .min(1, "Last name is required"),
+    referralSource: Yup.string()
+      .oneOf(REFERRAL_SOURCES, "Please choose an option")
+      .required("Please tell us how you heard about us"),
+    referralSourceOther: Yup.string().when("referralSource", {
+      is: REFERRAL_OTHER,
+      then: (schema) => schema.trim().required("Please specify"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
     captcha: Yup.string()
       .required("Please solve the captcha")
       .test(
@@ -72,6 +95,8 @@ export const RegisterSection = () => {
       confirmPassword: "",
       firstName: "",
       lastName: "",
+      referralSource: "",
+      referralSourceOther: "",
       captcha: "",
       acceptsTerms: false,
     },
@@ -82,6 +107,10 @@ export const RegisterSection = () => {
         const userMetadata = {
           firstName: values.firstName.trim(),
           lastName: values.lastName.trim(),
+          referralSource: values.referralSource,
+          ...(values.referralSource === REFERRAL_OTHER
+            ? { referralSourceOther: values.referralSourceOther.trim() }
+            : {}),
         };
 
         const { data: authData, error: authError } = await signUp(
@@ -276,6 +305,72 @@ export const RegisterSection = () => {
                 </p>
               )}
             </div>
+          </div>
+
+          <div className="mb-6">
+            <label
+              className="block text-gray-700 text-sm font-bold mb-2"
+              htmlFor="referralSource"
+            >
+              How Did You Hear About Us? <span className="text-red-500">*</span>
+            </label>
+            <select
+              className={`shadow border ${
+                formik.touched.referralSource &&
+                formik.errors.referralSource &&
+                "border-red-500"
+              } rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white`}
+              id="referralSource"
+              name="referralSource"
+              value={formik.values.referralSource}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+            >
+              <option value="" disabled>
+                Select an option
+              </option>
+              {REFERRAL_SOURCES.map((source) => (
+                <option key={source} value={source}>
+                  {source}
+                </option>
+              ))}
+            </select>
+            {formik.touched.referralSource && formik.errors.referralSource && (
+              <p className="text-red-500 text-xs italic mt-1">
+                {formik.errors.referralSource}
+              </p>
+            )}
+            {formik.values.referralSource === REFERRAL_OTHER && (
+              <div className="mt-3">
+                <label
+                  className="block text-gray-700 text-sm font-bold mb-2"
+                  htmlFor="referralSourceOther"
+                >
+                  Please Specify <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className={`shadow appearance-none border ${
+                    formik.touched.referralSourceOther &&
+                    formik.errors.referralSourceOther &&
+                    "border-red-500"
+                  } rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline`}
+                  id="referralSourceOther"
+                  type="text"
+                  name="referralSourceOther"
+                  maxLength={200}
+                  placeholder="Please specify"
+                  value={formik.values.referralSourceOther}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                />
+                {formik.touched.referralSourceOther &&
+                  formik.errors.referralSourceOther && (
+                    <p className="text-red-500 text-xs italic mt-1">
+                      {formik.errors.referralSourceOther}
+                    </p>
+                  )}
+              </div>
+            )}
           </div>
 
           <div className="mb-6">

@@ -27,12 +27,25 @@ export const raceTypeConfigs: Record<RaceType, RaceTypeConfig> = {
     bgColor: "bg-purple-100",
     textColor: "text-purple-800",
   },
+  running: {
+    label: "Running",
+    bgColor: "bg-orange-100",
+    textColor: "text-orange-800",
+  },
+  swimming: {
+    label: "Swimming",
+    bgColor: "bg-cyan-100",
+    textColor: "text-cyan-800",
+  },
   social: {
     label: "Social",
     bgColor: "bg-yellow-100",
     textColor: "text-yellow-800",
   },
 };
+
+// Order used by the race forms' dropdown and validation.
+export const RACE_TYPES = Object.keys(raceTypeConfigs) as RaceType[];
 
 export function getRaceTypeConfig(type: RaceType): RaceTypeConfig {
   return raceTypeConfigs[type] || raceTypeConfigs.road;

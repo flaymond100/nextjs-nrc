@@ -22,6 +22,8 @@ interface AuthContextType {
     options?: {
       firstName?: string;
       lastName?: string;
+      referralSource?: string;
+      referralSourceOther?: string;
     }
   ) => Promise<{ data: { user: User | null } | null; error: any }>;
   signOut: () => Promise<void>;
@@ -169,6 +171,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     options?: {
       firstName?: string;
       lastName?: string;
+      referralSource?: string;
+      referralSourceOther?: string;
     }
   ) => {
     const siteUrl = import.meta.env.VITE_SITE_URL || "https://www.nrc-team.com";
@@ -177,9 +181,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
       options: {
         emailRedirectTo: `${siteUrl}/auth/callback?type=signup`,
+        // handle_new_rider copies these into private.riders
         data: {
           firstName: options?.firstName,
           lastName: options?.lastName,
+          referralSource: options?.referralSource,
+          referralSourceOther: options?.referralSourceOther,
         },
       },
     })) as { data: { user: User | null }; error: any };
