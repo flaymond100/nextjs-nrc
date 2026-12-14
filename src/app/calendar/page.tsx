@@ -6,60 +6,71 @@ import { Button } from "@material-tailwind/react";
 import { NavigationLink } from "@/components/navigation-link";
 import { useLocation } from "react-router-dom";
 
+// Revolution Crit banners are hidden for now; set to true to bring them back.
+const SHOW_BANNERS = false;
+
 export default function CalendarPage() {
   return (
     <>
       <Navbar />
       <div className="relative flex items-start w-full">
         {/* Left Banner - visible at lg+ */}
-        <div className="hidden lg:flex flex-col items-center justify-start sticky top-24 self-start flex-1 max-w-[180px] xl:max-w-[280px] shrink-0 py-8">
-          <a
-            href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img
-              src="/banner.png"
-              alt="Banner"
-              className="w-[120px] xl:w-[180px] object-contain rounded-lg border border-black shadow-sm hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
+        {SHOW_BANNERS && (
+          <div className="hidden lg:flex flex-col items-center justify-start sticky top-24 self-start flex-1 max-w-[180px] xl:max-w-[280px] shrink-0 py-8">
+            <a
+              href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="/banner.png"
+                alt="Banner"
+                className="w-[120px] xl:w-[180px] object-contain rounded-lg border border-black shadow-sm hover:opacity-90 transition-opacity"
+              />
+            </a>
+          </div>
+        )}
 
-        {/* Main Content */}
-        <div className="flex-1 min-w-0 pb-28 960:pb-0">
+        {/* Main Content (bottom padding leaves room for the mobile banner) */}
+        <div
+          className={`flex-1 min-w-0 ${SHOW_BANNERS ? "pb-28 960:pb-0" : ""}`}
+        >
           <CalendarPageContent />
         </div>
 
         {/* Right Banner - visible at lg+ */}
-        <div className="hidden lg:flex flex-col items-center justify-start sticky top-24 self-start flex-1 max-w-[180px] xl:max-w-[280px] shrink-0 py-8">
-          <a
-            href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img
-              src="/banner.png"
-              alt="Banner"
-              className="w-[120px] xl:w-[180px] object-contain rounded-lg border border-black shadow-sm hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
+        {SHOW_BANNERS && (
+          <div className="hidden lg:flex flex-col items-center justify-start sticky top-24 self-start flex-1 max-w-[180px] xl:max-w-[280px] shrink-0 py-8">
+            <a
+              href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="/banner.png"
+                alt="Banner"
+                className="w-[120px] xl:w-[180px] object-contain rounded-lg border border-black shadow-sm hover:opacity-90 transition-opacity"
+              />
+            </a>
+          </div>
+        )}
 
         {/* Bottom banner - visible below 960px, anchored to calendar block */}
-        <div className="960:hidden absolute bottom-0 left-1/2 -translate-x-1/2 z-40">
-          <a
-            href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img
-              src="/banner-mobile.png"
-              alt="Banner"
-              className="w-[80vw] max-w-[80vw] h-auto object-contain rounded-lg border border-black shadow-lg hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
+        {SHOW_BANNERS && (
+          <div className="960:hidden absolute bottom-0 left-1/2 -translate-x-1/2 z-40">
+            <a
+              href="https://revolution-crit.de/calendar/d71c1d76-d4be-49d7-9661-62817a5bb21e/register"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="/banner-mobile.png"
+                alt="Banner"
+                className="w-[80vw] max-w-[80vw] h-auto object-contain rounded-lg border border-black shadow-lg hover:opacity-90 transition-opacity"
+              />
+            </a>
+          </div>
+        )}
       </div>
       <Footer />
     </>
